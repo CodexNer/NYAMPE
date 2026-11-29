@@ -688,40 +688,59 @@
             const modeTriggerDisplay = document.getElementById('modeTriggerDisplay');
             const dropupItems = document.querySelectorAll('.mode-dropup-item');
 
-            // ==========================================
-            // Fitur Geser Peta (Cursor & Sentuhan HP)
-            // ==========================================
-            let isDraggingMap = false;
-            let startPointerX = 0;
-            let startPointerY = 0;
+            // =========================================================
+            // Fitur Geser Bebas (Free Roam) & Zoom (Cursor + HP)
+            // =========================================================
+            const activePointers = new Map();
+            let lastPinchDist = null;
             let mapOffsetX = 0;
             let mapOffsetY = 0;
+            let mapScale = 1;
 
             function applyMapTransform() {
+                if (!mapImage) return;
+                // Free roam penuh tanpa batasan tepi (clamping dihapus)
+                mapImage.style.transform = `translate3d(calc(-50% + ${mapOffsetX}px), calc(-50% + ${mapOffsetY}px), 0) scale(${mapScale})`;
+            }
+
+            function fitUncroppedMap() {
                 if (!mapCanvas || !mapImage) return;
-
                 const canvasRect = mapCanvas.getBoundingClientRect();
-                const isNaturallyOversized =
-                    mapImage.offsetWidth > canvasRect.width + 2 ||
-                    mapImage.offsetHeight > canvasRect.height + 2;
-                const activeScale = isNaturallyOversized ? 1 : 1.25;
+                const natW = mapImage.naturalWidth || canvasRect.width;
+                const natH = mapImage.naturalHeight || canvasRect.height;
 
-                const scaledWidth = mapImage.offsetWidth * activeScale;
-                const scaledHeight = mapImage.offsetHeight * activeScale;
+                if (!canvasRect.width || !canvasRect.height) return;
 
-                const maxX = Math.max(0, (scaledWidth - canvasRect.width) / 2);
-                const maxY = Math.max(0, (scaledHeight - canvasRect.height) / 2);
+                // Menampilkan seluruh dimensi gambar sesuai rasio asli agar tidak terpotong di HP
+                const fillScale = Math.max(canvasRect.width / natW, canvasRect.height / natH);
+                const renderW = natW * fillScale;
+                const renderH = natH * fillScale;
 
-                mapOffsetX = Math.min(maxX, Math.max(-maxX, mapOffsetX));
-                mapOffsetY = Math.min(maxY, Math.max(-maxY, mapOffsetY));
+                if (getComputedStyle(mapCanvas).position === 'static') {
+                    mapCanvas.style.position = 'relative';
+                }
+                mapCanvas.style.overflow = 'hidden';
+                mapCanvas.style.touchAction = 'none';
 
-                mapImage.style.transform = `translate3d(${mapOffsetX}px, ${mapOffsetY}px, 0) scale(${activeScale})`;
+                mapImage.style.position = 'absolute';
+                mapImage.style.left = '50%';
+                mapImage.style.top = '50%';
+                mapImage.style.width = `${renderW}px`;
+                mapImage.style.height = `${renderH}px`;
+                mapImage.style.maxWidth = 'none';
+                mapImage.style.maxHeight = 'none';
+                mapImage.style.objectFit = 'contain';
+                mapImage.style.transformOrigin = 'center center';
+                mapImage.style.willChange = 'transform';
+
+                applyMapTransform();
             }
 
             function resetMapPosition() {
                 mapOffsetX = 0;
                 mapOffsetY = 0;
-                applyMapTransform();
+                mapScale = 1;
+                fitUncroppedMap();
             }
 
             if (mapCanvas && mapImage) {
@@ -730,33 +749,86 @@
                 mapCanvas.addEventListener('pointerdown', function(e) {
                     if (e.pointerType === 'mouse' && e.button !== 0) return;
 
-                    isDraggingMap = true;
-                    startPointerX = e.clientX - mapOffsetX;
-                    startPointerY = e.clientY - mapOffsetY;
+                    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
                     mapCanvas.classList.add('is-dragging');
                     mapCanvas.setPointerCapture(e.pointerId);
+
+                    if (activePointers.size === 2) {
+                        const pts = Array.from(activePointers.values());
+                        lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+                    }
                 });
 
                 mapCanvas.addEventListener('pointermove', function(e) {
-                    if (!isDraggingMap) return;
-                    mapOffsetX = e.clientX - startPointerX;
-                    mapOffsetY = e.clientY - startPointerY;
-                    applyMapTransform();
+                    if (!activePointers.has(e.pointerId)) return;
+
+                    const prevPt = activePointers.get(e.pointerId);
+                    const currPt = { x: e.clientX, y: e.clientY };
+
+                    if (activePointers.size === 1) {
+                        mapOffsetX += currPt.x - prevPt.x;
+                        mapOffsetY += currPt.y - prevPt.y;
+                        activePointers.set(e.pointerId, currPt);
+                        applyMapTransform();
+                    } else if (activePointers.size === 2) {
+                        const ptsBefore = Array.from(activePointers.values());
+                        const prevMidX = (ptsBefore[0].x + ptsBefore[1].x) / 2;
+                        const prevMidY = (ptsBefore[0].y + ptsBefore[1].y) / 2;
+
+                        activePointers.set(e.pointerId, currPt);
+
+                        const ptsAfter = Array.from(activePointers.values());
+                        const currMidX = (ptsAfter[0].x + ptsAfter[1].x) / 2;
+                        const currMidY = (ptsAfter[0].y + ptsAfter[1].y) / 2;
+                        const currDist = Math.hypot(ptsAfter[1].x - ptsAfter[0].x, ptsAfter[1].y - ptsAfter[0].y);
+
+                        mapOffsetX += currMidX - prevMidX;
+                        mapOffsetY += currMidY - prevMidY;
+
+                        if (lastPinchDist && currDist > 0) {
+                            const zoomRatio = currDist / lastPinchDist;
+                            mapScale = Math.min(4, Math.max(0.4, mapScale * zoomRatio));
+                        }
+                        lastPinchDist = currDist;
+                        applyMapTransform();
+                    }
                 });
 
                 const stopDraggingMap = function(e) {
-                    if (!isDraggingMap) return;
-                    isDraggingMap = false;
-                    mapCanvas.classList.remove('is-dragging');
-                    if (e.pointerId !== undefined && mapCanvas.hasPointerCapture(e.pointerId)) {
-                        mapCanvas.releasePointerCapture(e.pointerId);
+                    if (e.pointerId !== undefined) {
+                        activePointers.delete(e.pointerId);
+                        if (mapCanvas.hasPointerCapture(e.pointerId)) {
+                            mapCanvas.releasePointerCapture(e.pointerId);
+                        }
+                    } else {
+                        activePointers.clear();
+                    }
+
+                    if (activePointers.size < 2) {
+                        lastPinchDist = null;
+                    }
+                    if (activePointers.size === 0) {
+                        mapCanvas.classList.remove('is-dragging');
                     }
                 };
 
                 mapCanvas.addEventListener('pointerup', stopDraggingMap);
                 mapCanvas.addEventListener('pointercancel', stopDraggingMap);
-                mapImage.addEventListener('load', applyMapTransform);
-                window.addEventListener('resize', applyMapTransform);
+
+                // Zoom menggunakan scroll wheel di desktop
+                mapCanvas.addEventListener('wheel', function(e) {
+                    e.preventDefault();
+                    const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
+                    mapScale = Math.min(4, Math.max(0.4, mapScale * zoomFactor));
+                    applyMapTransform();
+                }, { passive: false });
+
+                mapImage.addEventListener('load', fitUncroppedMap);
+                window.addEventListener('resize', fitUncroppedMap);
+
+                if (mapImage.complete && mapImage.naturalWidth > 0) {
+                    fitUncroppedMap();
+                }
             }
 
             function getMapAssetPath(origin, dest, modeKey) {
