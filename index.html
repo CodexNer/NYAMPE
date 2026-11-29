@@ -23,7 +23,7 @@
                     <img src="assets/logo.png" alt="NYAMPE" class="navbar-logo-img" style="height: 32px; max-height: 34px; width: auto; max-width: 110px; object-fit: contain;">
                 </a>
 
-                <!-- Nav Right Actions: Search Icon & Profile with Dropdown Menu -->
+                <!-- Nav Right Actions: Search Icon, Guest / User Profile, & Dropdown Menu -->
                 <div class="navbar-actions">
                     <button type="button" class="nav-search-btn" aria-label="Pencarian" title="Pencarian">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#181938" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -31,13 +31,24 @@
                             <line x1="21" y1="21" x2="16.65" y2="16.65"/>
                         </svg>
                     </button>
+
+                    <!-- Profil Guest (Tampil saat belum login, klik untuk ke login.html) -->
+                    <a href="login.html" class="nav-profile-btn" id="navGuestBtn" aria-label="Profil Guest - Masuk" title="Guest (Klik untuk Masuk)">
+                        <span class="nav-guest-avatar">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="8" r="4"/>
+                                <path d="M20 21a8 8 0 0 0-16 0"/>
+                            </svg>
+                        </span>
+                    </a>
                     
-                    <!-- Profile Avatar (Separate Highlight / Independent Item) -->
-                    <a href="#beranda" class="nav-profile-btn" aria-label="Profil Pengguna" title="Profil Pengguna">
+                    <!-- Profile Avatar + Nama (Tampil setelah login, hover untuk nama full) -->
+                    <a href="#beranda" class="nav-profile-btn nav-user-pill" id="navUserPill" aria-label="Profil Pengguna" title="Profil Pengguna">
                         <img src="assets/avatar.jpg" 
                              alt="Foto Profil Pengguna" 
                              class="nav-avatar-img"
                              onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80'">
+                        <span class="nav-user-name" id="navUserName">Pengguna</span>
                     </a>
                     
                     <!-- Dropdown Menu Trigger (Separate Hamburger Icon Button) -->
@@ -84,6 +95,32 @@
                                 </span>
                                 <span class="dropdown-item-text">Komunitas</span>
                             </a>
+
+                            <div class="dropdown-divider"></div>
+
+                            <!-- Opsi Masuk saat belum login -->
+                            <a href="login.html" class="dropdown-item" id="dropdownLoginLink" role="menuitem">
+                                <span class="dropdown-item-icon" aria-hidden="true">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+                                        <polyline points="10 17 15 12 10 7"/>
+                                        <line x1="15" y1="12" x2="3" y2="12"/>
+                                    </svg>
+                                </span>
+                                <span class="dropdown-item-text">Masuk / Daftar</span>
+                            </a>
+
+                            <!-- Opsi Keluar saat sudah login -->
+                            <button type="button" class="dropdown-item logout-item" id="dropdownLogoutBtn" role="menuitem" style="display: none;">
+                                <span class="dropdown-item-icon" aria-hidden="true">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                                        <polyline points="16 17 21 12 16 7"/>
+                                        <line x1="21" y1="12" x2="9" y2="12"/>
+                                    </svg>
+                                </span>
+                                <span class="dropdown-item-text">Keluar</span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -529,6 +566,7 @@
                         <li><a href="#cari-rute">Cari Rute Perjalanan</a></li>
                         <li><a href="#lokasi-populer">Lokasi Populer</a></li>
                         <li><a href="#kenapa-nyampe">Keunggulan Layanan</a></li>
+                        <li><a href="login.html">Masuk / Daftar Akun</a></li>
                     </ul>
                 </div>
 
@@ -551,9 +589,62 @@
         </div>
     </footer>
 
-    <!-- Interactive Script (Custom Dropdowns, Swap, & Navbar Dropdown) -->
+    <!-- Interactive Script (Auth State, Custom Dropdowns, Swap, & Navbar Dropdown) -->
     <script>
         document.addEventListener('DOMContentLoaded', function() {
+            // ==========================================
+            // Cek Status Login Pengguna (dari login.html)
+            // ==========================================
+            const navGuestBtn = document.getElementById('navGuestBtn');
+            const navUserPill = document.getElementById('navUserPill');
+            const navUserName = document.getElementById('navUserName');
+            const dropdownLoginLink = document.getElementById('dropdownLoginLink');
+            const dropdownLogoutBtn = document.getElementById('dropdownLogoutBtn');
+            const navDropdownWrap = document.getElementById('navProfileDropdown');
+            const navDropdownBtn = document.getElementById('dropdownToggleBtn');
+
+            function syncAuthUI() {
+                let user = null;
+                try {
+                    const raw = localStorage.getItem('nyampe_user');
+                    if (raw) user = JSON.parse(raw);
+                } catch (e) {
+                    user = null;
+                }
+
+                if (user && user.name) {
+                    if (navGuestBtn) navGuestBtn.style.display = 'none';
+                    if (navUserPill) {
+                        navUserPill.classList.add('is-logged-in');
+                        navUserPill.setAttribute('title', user.name);
+                    }
+                    if (navUserName) navUserName.textContent = user.name;
+                    if (dropdownLoginLink) dropdownLoginLink.style.display = 'none';
+                    if (dropdownLogoutBtn) dropdownLogoutBtn.style.display = 'flex';
+                } else {
+                    if (navGuestBtn) navGuestBtn.style.display = 'inline-flex';
+                    if (navUserPill) {
+                        navUserPill.classList.remove('is-logged-in');
+                        navUserPill.setAttribute('title', 'Profil Pengguna');
+                    }
+                    if (dropdownLoginLink) dropdownLoginLink.style.display = 'flex';
+                    if (dropdownLogoutBtn) dropdownLogoutBtn.style.display = 'none';
+                }
+            }
+
+            if (dropdownLogoutBtn) {
+                dropdownLogoutBtn.addEventListener('click', function() {
+                    localStorage.removeItem('nyampe_user');
+                    syncAuthUI();
+                    if (navDropdownWrap) {
+                        navDropdownWrap.classList.remove('open');
+                        if (navDropdownBtn) navDropdownBtn.setAttribute('aria-expanded', 'false');
+                    }
+                });
+            }
+
+            syncAuthUI();
+
             // Location Dropdowns
             const originWrap = document.getElementById('originDropdownWrap');
             const originTrigger = document.getElementById('originTriggerBtn');
@@ -708,9 +799,6 @@
             }
 
             // Navbar Dropdown Toggle (Independent hamburger button)
-            const navDropdownWrap = document.getElementById('navProfileDropdown');
-            const navDropdownBtn = document.getElementById('dropdownToggleBtn');
-
             if (navDropdownWrap && navDropdownBtn) {
                 navDropdownBtn.addEventListener('click', function(e) {
                     e.stopPropagation();

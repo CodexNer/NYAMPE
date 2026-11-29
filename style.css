@@ -1367,3 +1367,94 @@ button.dropdown-item {
         font-size: 26px;
     }
 }
+
+        /* Avatar Profil Guest (saat belum login) */
+        .nav-guest-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: var(--bg-tint);
+            color: var(--primary-blue);
+            border: 1.5px solid var(--border-light);
+            box-shadow: 0 2px 8px rgba(24, 25, 56, 0.08);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .nav-profile-btn:hover .nav-guest-avatar {
+            background-color: #e4e9fc;
+            border-color: #cfd7eb;
+        }
+
+        /* Kapsul Avatar + Nama Pengguna (tampil setelah login) */
+        .nav-user-pill {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--bg-tint);
+            padding: 3px 12px 3px 4px;
+            border-radius: 50px;
+            border: 1px solid var(--border-light);
+            transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .nav-user-pill.is-logged-in {
+            display: inline-flex;
+        }
+
+        .nav-user-pill:hover {
+            transform: none;
+            background-color: #e6ecfd;
+            border-color: #cfd7eb;
+            box-shadow: 0 4px 12px rgba(40, 47, 148, 0.1);
+        }
+
+        .nav-user-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+            max-width: 110px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            transition: max-width 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* Tampilkan nama lengkap saat hover */
+        .nav-user-pill:hover .nav-user-name {
+            max-width: 280px;
+        }
+
+        /* Pemisah & Tombol Keluar di Dropdown Menu */
+        .dropdown-divider {
+            height: 1px;
+            background-color: var(--border-light);
+            margin: 6px 8px;
+        }
+
+        .dropdown-item.logout-item {
+            color: #dc2626;
+        }
+
+        .dropdown-item.logout-item .dropdown-item-icon {
+            color: #dc2626;
+        }
+
+        .dropdown-item.logout-item:hover {
+            background-color: #fef2f2;
+            color: #b91c1c;
+        }
+
+        @media (max-width: 520px) {
+            .nav-user-name {
+                display: none;
+            }
+            .nav-user-pill {
+                padding: 0;
+                border: none;
+                background: transparent;
+            }
+        }

@@ -10,15 +10,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
 
     <style>
-        /* =========================================================
-           NYAMPE - Login & Register Page Stylesheet
-           ========================================================= */
         :root {
             --primary-blue: #282f94;
             --primary-blue-dark: #1c216c;
-            --primary-gradient: linear-gradient(155deg, #2d35a5 0%, #1a2068 100%);
             --accent-yellow: #fed232;
-            --accent-yellow-hover: #f3c51f;
             --bg-page: #f6f8fc;
             --bg-card: #ffffff;
             --bg-tint: #f1f4fe;
@@ -28,7 +23,6 @@
             --border-light: #e6ebf5;
             --danger: #dc2626;
             --danger-bg: #fef2f2;
-            --success: #16a34a;
             --font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         }
 
@@ -109,7 +103,7 @@
             box-shadow: 0 8px 20px rgba(18, 24, 60, 0.1);
         }
 
-        /* --- Main Auth Container --- */
+        /* --- Main Auth Container (Single Centered Card) --- */
         .auth-main {
             flex: 1;
             display: flex;
@@ -120,108 +114,17 @@
 
         .auth-card {
             width: 100%;
-            max-width: 960px;
+            max-width: 480px;
             background-color: var(--bg-card);
             border-radius: 28px;
             border: 1px solid var(--border-light);
             box-shadow: 0 20px 50px rgba(24, 25, 56, 0.09);
             overflow: hidden;
-            display: grid;
-            grid-template-columns: 1.02fr 1.15fr;
         }
 
-        /* --- Left Showcase Panel --- */
-        .auth-showcase {
-            position: relative;
-            background: var(--primary-gradient);
-            color: #ffffff;
-            padding: 44px 38px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            overflow: hidden;
-        }
-
-        .showcase-badge {
-            display: inline-block;
-            align-self: flex-start;
-            background-color: rgba(254, 210, 50, 0.18);
-            color: var(--accent-yellow);
-            font-size: 11px;
-            font-weight: 800;
-            letter-spacing: 0.8px;
-            padding: 5px 12px;
-            border-radius: 20px;
-            margin-bottom: 18px;
-        }
-
-        .showcase-title {
-            font-size: 30px;
-            font-weight: 800;
-            line-height: 1.22;
-            color: var(--accent-yellow);
-            letter-spacing: -0.5px;
-            margin-bottom: 14px;
-        }
-
-        .showcase-desc {
-            font-size: 14.5px;
-            color: rgba(255, 255, 255, 0.88);
-            line-height: 1.6;
-            margin-bottom: 28px;
-        }
-
-        .showcase-perks {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            position: relative;
-            z-index: 2;
-        }
-
-        .showcase-perks li {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 13.5px;
-            font-weight: 600;
-            color: #ffffff;
-        }
-
-        .perk-dot {
-            width: 26px;
-            height: 26px;
-            border-radius: 50%;
-            background-color: rgba(255, 255, 255, 0.14);
-            color: var(--accent-yellow);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .showcase-footer-note {
-            margin-top: 36px;
-            font-size: 12.5px;
-            color: rgba(255, 255, 255, 0.68);
-            position: relative;
-            z-index: 2;
-        }
-
-        .showcase-decor {
-            position: absolute;
-            right: -30px;
-            bottom: -30px;
-            width: 210px;
-            height: 210px;
-            pointer-events: none;
-            opacity: 0.9;
-        }
-
-        /* --- Right Form Panel --- */
+        /* --- Form Panel --- */
         .auth-form-panel {
-            padding: 42px 42px 38px;
+            padding: 38px 38px 36px;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -480,30 +383,6 @@
         }
 
         /* --- Responsive Breakpoints --- */
-        @media (max-width: 820px) {
-            .auth-card {
-                grid-template-columns: 1fr;
-                max-width: 480px;
-            }
-
-            .auth-showcase {
-                padding: 30px 28px;
-            }
-
-            .showcase-title {
-                font-size: 24px;
-            }
-
-            .showcase-perks,
-            .showcase-footer-note {
-                display: none;
-            }
-
-            .auth-form-panel {
-                padding: 28px 24px 32px;
-            }
-        }
-
         @media (max-width: 480px) {
             .auth-topbar {
                 padding: 14px 16px 6px;
@@ -515,6 +394,10 @@
 
             .auth-card {
                 border-radius: 22px;
+            }
+
+            .auth-form-panel {
+                padding: 28px 22px 30px;
             }
         }
     </style>
@@ -540,43 +423,7 @@
     <main class="auth-main">
         <div class="auth-card">
 
-            <!-- Left Brand Showcase -->
-            <aside class="auth-showcase">
-                <div>
-                    <span class="showcase-badge">NAVIGASI KOTA MEDAN</span>
-                    <h1 class="showcase-title">Jelajah Kota, Cara Kamu.</h1>
-                    <p class="showcase-desc">
-                        Masuk untuk menyimpan rute langgananmu dari USU, Delipark, hingga Ringroad dengan estimasi biaya dan transit terakurat.
-                    </p>
-
-                    <ul class="showcase-perks">
-                        <li>
-                            <span class="perk-dot">✓</span>
-                            <span>Simpan titik naik &amp; halte favorit</span>
-                        </li>
-                        <li>
-                            <span class="perk-dot">✓</span>
-                            <span>Bandingkan tarif Bus TMD, Angkot &amp; Ojol</span>
-                        </li>
-                        <li>
-                            <span class="perk-dot">✓</span>
-                            <span>Panduan trayek lengkap untuk pendatang</span>
-                        </li>
-                    </ul>
-                </div>
-
-                <p class="showcase-footer-note">&copy; 2026 NYAMPE Medan</p>
-
-                <!-- Decorative Geometric Accent -->
-                <svg class="showcase-decor" viewBox="0 0 220 220" fill="none" aria-hidden="true">
-                    <polygon points="70,220 130,220 220,130 220,70" fill="#ffffff" fill-opacity="0.1"/>
-                    <polygon points="115,220 175,220 220,175 220,115" fill="#fed232" fill-opacity="0.22"/>
-                    <circle cx="165" cy="125" r="18" fill="#fed232"/>
-                    <circle cx="165" cy="125" r="8" fill="#282f94"/>
-                </svg>
-            </aside>
-
-            <!-- Right Form Section -->
+            <!-- Form Section -->
             <section class="auth-form-panel">
                 <!-- Switch Tabs -->
                 <div class="auth-tabs" role="tablist">
