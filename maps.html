@@ -673,6 +673,7 @@
                 : (currentOrigin === 'Delipark mall' ? 'USU' : 'Delipark mall');
             let currentMode = 'hemat';
 
+            const mapCanvas = document.getElementById('mapCanvas');
             const mapImage = document.getElementById('mapImage');
             const mapOriginName = document.getElementById('mapOriginName');
             const mapDestName = document.getElementById('mapDestName');
@@ -686,6 +687,77 @@
             const modeSelectTrigger = document.getElementById('modeSelectTrigger');
             const modeTriggerDisplay = document.getElementById('modeTriggerDisplay');
             const dropupItems = document.querySelectorAll('.mode-dropup-item');
+
+            // ==========================================
+            // Fitur Geser Peta (Cursor & Sentuhan HP)
+            // ==========================================
+            let isDraggingMap = false;
+            let startPointerX = 0;
+            let startPointerY = 0;
+            let mapOffsetX = 0;
+            let mapOffsetY = 0;
+
+            function applyMapTransform() {
+                if (!mapCanvas || !mapImage) return;
+
+                const canvasRect = mapCanvas.getBoundingClientRect();
+                const isNaturallyOversized =
+                    mapImage.offsetWidth > canvasRect.width + 2 ||
+                    mapImage.offsetHeight > canvasRect.height + 2;
+                const activeScale = isNaturallyOversized ? 1 : 1.25;
+
+                const scaledWidth = mapImage.offsetWidth * activeScale;
+                const scaledHeight = mapImage.offsetHeight * activeScale;
+
+                const maxX = Math.max(0, (scaledWidth - canvasRect.width) / 2);
+                const maxY = Math.max(0, (scaledHeight - canvasRect.height) / 2);
+
+                mapOffsetX = Math.min(maxX, Math.max(-maxX, mapOffsetX));
+                mapOffsetY = Math.min(maxY, Math.max(-maxY, mapOffsetY));
+
+                mapImage.style.transform = `translate3d(${mapOffsetX}px, ${mapOffsetY}px, 0) scale(${activeScale})`;
+            }
+
+            function resetMapPosition() {
+                mapOffsetX = 0;
+                mapOffsetY = 0;
+                applyMapTransform();
+            }
+
+            if (mapCanvas && mapImage) {
+                mapImage.draggable = false;
+
+                mapCanvas.addEventListener('pointerdown', function(e) {
+                    if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+                    isDraggingMap = true;
+                    startPointerX = e.clientX - mapOffsetX;
+                    startPointerY = e.clientY - mapOffsetY;
+                    mapCanvas.classList.add('is-dragging');
+                    mapCanvas.setPointerCapture(e.pointerId);
+                });
+
+                mapCanvas.addEventListener('pointermove', function(e) {
+                    if (!isDraggingMap) return;
+                    mapOffsetX = e.clientX - startPointerX;
+                    mapOffsetY = e.clientY - startPointerY;
+                    applyMapTransform();
+                });
+
+                const stopDraggingMap = function(e) {
+                    if (!isDraggingMap) return;
+                    isDraggingMap = false;
+                    mapCanvas.classList.remove('is-dragging');
+                    if (e.pointerId !== undefined && mapCanvas.hasPointerCapture(e.pointerId)) {
+                        mapCanvas.releasePointerCapture(e.pointerId);
+                    }
+                };
+
+                mapCanvas.addEventListener('pointerup', stopDraggingMap);
+                mapCanvas.addEventListener('pointercancel', stopDraggingMap);
+                mapImage.addEventListener('load', applyMapTransform);
+                window.addEventListener('resize', applyMapTransform);
+            }
 
             function getMapAssetPath(origin, dest, modeKey) {
                 const o = LOCATION_SLUGS[origin] || 'usu';
@@ -714,11 +786,12 @@
                     });
                 }
 
-                // Update Map Image Asset
+                // Update Map Image Asset & Reset Pan Position
                 if (mapImage) {
                     mapImage.src = getMapAssetPath(currentOrigin, currentDest, currentMode);
                     mapImage.alt = `Peta Rute ${MODE_LABELS[currentMode]} ${currentOrigin} ke ${currentDest}`;
                 }
+                resetMapPosition();
 
                 document.title = `Rute ${currentOrigin} ke ${currentDest} - NYAMPE Medan`;
                 renderSheetContent(currentMode);

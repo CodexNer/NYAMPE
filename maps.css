@@ -997,3 +997,22 @@ body.map-view-body {
         margin-top: auto;
     }
 }
+
+#mapCanvas {
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none; /* Mencegah scroll/pull-to-refresh HP saat menggeser peta */
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#mapCanvas.is-dragging {
+    cursor: grabbing;
+}
+
+#mapImage {
+    transform-origin: center center;
+    will-change: transform;
+    pointer-events: none; /* Agar input sentuhan/klik langsung ditangkap #mapCanvas */
+    -webkit-user-drag: none;
+}
