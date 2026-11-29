@@ -882,6 +882,7 @@ button.dropdown-item {
 
 .benefits-title {
     font-size: 26px;
+    font-style: italic;
     color: var(--text-main);
     letter-spacing: -0.4px;
 }
@@ -891,8 +892,10 @@ button.dropdown-item {
     font-weight: 500;
 }
 
-.benefits-title strong {
+.benefits-title strong,
+.benefits-title strong em {
     font-weight: 800;
+    font-style: italic;
     color: var(--primary-blue);
 }
 
@@ -927,10 +930,10 @@ button.dropdown-item {
     justify-content: center;
     width: 64px;
     height: 64px;
-    background: #ffffff;
-    border-radius: 16px;
+    background: transparent;
+    border-radius: 0;
     margin-bottom: 16px;
-    box-shadow: 0 4px 12px rgba(40, 47, 148, 0.08);
+    box-shadow: none;
 }
 
 .benefit-heading {
